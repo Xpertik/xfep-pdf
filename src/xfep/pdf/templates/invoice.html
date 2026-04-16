@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>{% include "styles.css" %}</style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-info">
+            {% if logo_b64 %}
+            <img src="data:image/png;base64,{{ logo_b64 }}" class="logo" alt="Logo">
+            {% endif %}
+            <h1>{{ company.razon_social }}</h1>
+            {% if company.nombre_comercial %}
+            <p>{{ company.nombre_comercial }}</p>
+            {% endif %}
+            {% if company.direccion %}
+            <p>{{ company.direccion }}</p>
+            {% endif %}
+            {% if company.distrito or company.provincia or company.departamento %}
+            <p>{{ company.distrito or '' }} - {{ company.provincia or '' }} - {{ company.departamento or '' }}</p>
+            {% endif %}
+            {% if company.telefono %}
+            <p>Tel: {{ company.telefono }}</p>
+            {% endif %}
+            {% if company.email %}
+            <p>{{ company.email }}</p>
+            {% endif %}
+        </div>
+        <div class="doc-box">
+            <div class="ruc">RUC: {{ company.ruc }}</div>
+            <div class="doc-type">{{ doc_label }}</div>
+            <div class="doc-number">{{ doc_number }}</div>
+        </div>
+    </div>
+
+    <div class="client-section">
+        <table>
+            <tr>
+                <td class="label">Fecha de Emisión:</td>
+                <td>{{ doc.fecha_emision|fmt_date }}</td>
+                <td class="label">Moneda:</td>
+                <td>{{ doc.moneda.value }}</td>
+            </tr>
+            <tr>
+                <td class="label">Cliente:</td>
+                <td>{{ doc.client.razon_social }}</td>
+                <td class="label">{{ doc.client.tipo_documento.value }}:</td>
+                <td>{{ doc.client.numero_documento }}</td>
+            </tr>
+            {% if doc.client.direccion %}
+            <tr>
+                <td class="label">Dirección:</td>
+                <td colspan="3">{{ doc.client.direccion }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>Und.</th>
+                <th class="right">Cant.</th>
+                <th class="right">P. Unit.</th>
+                <th class="right">IGV</th>
+                <th class="right">Importe</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in line_amounts %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.codigo }}</td>
+                <td>{{ item.descripcion }}</td>
+                <td>{{ item.unidad }}</td>
+                <td class="right">{{ item.cantidad|fmt_amount }}</td>
+                <td class="right">{{ item.precio_unitario|fmt_amount }}</td>
+                <td class="right">{{ item.igv|fmt_amount }}</td>
+                <td class="right">{{ item.line_extension|fmt_amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals-section">
+        <table class="totals-table">
+            <tr>
+                <td class="label">Op. Gravada:</td>
+                <td class="value">{{ doc.moneda.value }} {{ totals.total_gravada|fmt_amount }}</td>
+            </tr>
+            <tr>
+                <td class="label">IGV (18%):</td>
+                <td class="value">{{ doc.moneda.value }} {{ totals.total_igv|fmt_amount }}</td>
+            </tr>
+            <tr class="total">
+                <td class="label">TOTAL:</td>
+                <td class="value">{{ doc.moneda.value }} {{ totals.total_venta|fmt_amount }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        <div class="qr-section">
+            <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code">
+        </div>
+        {% if doc.observaciones %}
+        <div class="observations">
+            <strong>Observaciones:</strong><br>
+            {{ doc.observaciones }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

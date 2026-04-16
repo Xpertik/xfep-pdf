@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>{% include "styles.css" %}</style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-info">
+            {% if logo_b64 %}
+            <img src="data:image/png;base64,{{ logo_b64 }}" class="logo" alt="Logo">
+            {% endif %}
+            <h1>{{ company.razon_social }}</h1>
+            {% if company.nombre_comercial %}
+            <p>{{ company.nombre_comercial }}</p>
+            {% endif %}
+            {% if company.direccion %}
+            <p>{{ company.direccion }}</p>
+            {% endif %}
+        </div>
+        <div class="doc-box">
+            <div class="ruc">RUC: {{ company.ruc }}</div>
+            <div class="doc-type">{{ doc_label }}</div>
+            <div class="doc-number">{{ doc_number }}</div>
+        </div>
+    </div>
+
+    <div class="client-section">
+        <table>
+            <tr>
+                <td class="label">Fecha de Emisión:</td>
+                <td>{{ doc.fecha_emision|fmt_date }}</td>
+            </tr>
+            <tr>
+                <td class="label">Destinatario:</td>
+                <td>{{ doc.destinatario.razon_social }}</td>
+            </tr>
+            <tr>
+                <td class="label">Doc. Destinatario:</td>
+                <td>{{ doc.destinatario.tipo_documento.value }}: {{ doc.destinatario.numero_documento }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="dispatch-info">
+        <table>
+            <tr>
+                <td class="label">Motivo Traslado:</td>
+                <td>{{ doc.motivo_traslado }}</td>
+            </tr>
+            <tr>
+                <td class="label">Modalidad Transporte:</td>
+                <td>{{ doc.modalidad_transporte }}</td>
+            </tr>
+            <tr>
+                <td class="label">Peso Total:</td>
+                <td>{{ doc.peso_total }} {{ doc.unidad_peso.value }}</td>
+            </tr>
+            <tr>
+                <td class="label">Punto de Partida:</td>
+                <td>{{ doc.punto_partida.direccion }} ({{ doc.punto_partida.ubigeo }})</td>
+            </tr>
+            <tr>
+                <td class="label">Punto de Llegada:</td>
+                <td>{{ doc.punto_llegada.direccion }} ({{ doc.punto_llegada.ubigeo }})</td>
+            </tr>
+            {% if doc.transportista %}
+            <tr>
+                <td class="label">Transportista:</td>
+                <td>{{ doc.transportista.razon_social }} — {{ doc.transportista.numero_documento }}</td>
+            </tr>
+            {% endif %}
+            {% if doc.conductor %}
+            <tr>
+                <td class="label">Conductor:</td>
+                <td>{{ doc.conductor.nombres }} {{ doc.conductor.apellidos }} — {{ doc.conductor.numero_documento }}</td>
+            </tr>
+            {% endif %}
+            {% if doc.vehiculo %}
+            <tr>
+                <td class="label">Vehículo:</td>
+                <td>{{ doc.vehiculo.placa }}{% if doc.vehiculo.marca %} ({{ doc.vehiculo.marca }}){% endif %}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>Unidad</th>
+                <th class="right">Cantidad</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in doc.detalles %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.codigo or '' }}</td>
+                <td>{{ item.descripcion }}</td>
+                <td>{{ item.unidad.value }}</td>
+                <td class="right">{{ item.cantidad }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div class="qr-section">
+            <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code">
+        </div>
+        {% if doc.observaciones %}
+        <div class="observations">
+            <strong>Observaciones:</strong><br>
+            {{ doc.observaciones }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
