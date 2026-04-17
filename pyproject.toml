@@ -6,6 +6,30 @@ build-backend = "hatchling.build"
 name = "xfep-pdf"
 version = "0.1.0"
 description = "Generación de PDF para representación impresa de CPE — Facturación Electrónica Perú"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Jhonatan Mosquera Tabra", email = "jhonatanmt83@gmail.com"},
+]
+maintainers = [
+    {name = "Jhonatan Mosquera Tabra", email = "jhonatanmt83@gmail.com"},
+]
+keywords = ["sunat", "facturacion-electronica", "peru", "pdf", "weasyprint", "reportlab", "qr", "cpe"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Printing",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.13"
 dependencies = [
     "jinja2>=3.1",
@@ -18,8 +42,17 @@ weasyprint = ["weasyprint>=62.0"]
 reportlab = ["reportlab>=4.0", "pillow>=10.0"]
 dev = ["pytest>=8.0", "xfep-models>=0.1.0"]
 
+[project.urls]
+Homepage = "https://github.com/Xpertik/xfep-pdf"
+Repository = "https://github.com/Xpertik/xfep-pdf"
+Issues = "https://github.com/Xpertik/xfep-pdf/issues"
+Documentation = "https://github.com/Xpertik/xfep-pdf#readme"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/xfep"]
+
+[tool.uv.sources]
+xfep-models = { path = "../xfep-models", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
